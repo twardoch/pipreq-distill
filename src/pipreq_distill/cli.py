@@ -104,12 +104,13 @@ def distill(
     # Parse keep list
     keep_list = [k.strip() for k in (keep or "").split(",") if k.strip()]
 
-    # Resolve
+    # Resolve with progress bar
     resolver = DependencyResolver(
         keep=keep_list,
         timeout=timeout,
         max_concurrent=max_concurrent,
         verbose=verbose,
+        console=console,  # Pass console for progress bar
     )
     result = asyncio.run(resolver.resolve(requirements))
 

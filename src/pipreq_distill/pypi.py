@@ -9,9 +9,11 @@ import tempfile
 import zipfile
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import httpx
 from loguru import logger
+from rich.progress import BarColumn, Progress, SpinnerColumn, TaskID, TextColumn
 from tenacity import (
     retry,
     retry_if_exception_type,
@@ -20,6 +22,9 @@ from tenacity import (
 )
 
 from pipreq_distill.models import PackageInfo
+
+if TYPE_CHECKING:
+    from rich.console import Console
 
 
 class PyPIClient:
@@ -34,21 +39,30 @@ class PyPIClient:
         timeout: float = 30.0,
         use_cache: bool = True,
         verbose: bool = False,
+        console: "Console | None" = None,
     ) -> None:
         self.timeout = timeout
         self.use_cache = use_cache
         self.verbose = verbose
+        self.console = console
         self._memory_cache: dict[str, dict] = {}
         self._client: httpx.AsyncClient | None = None
         self._semaphore: asyncio.Semaphore | None = None
+        self._progress: Progress | None = None
+        self._task_id: TaskID | None = None
 
         if use_cache:
             self.CACHE_DIR.mkdir(exist_ok=True)
 
     async def _get_client(self) -> httpx.AsyncClient:
-        """Lazy initialization of async client."""
+        """Lazy initialization of async client with HTTP/2 support."""
         if self._client is None:
-            self._client = httpx.AsyncClient(timeout=self.timeout)
+            # Enable HTTP/2 for better connection reuse to pypi.org
+            self._client = httpx.AsyncClient(
+                timeout=self.timeout,
+                http2=True,
+                limits=httpx.Limits(max_connections=self.MAX_CONCURRENT),
+            )
             self._semaphore = asyncio.Semaphore(self.MAX_CONCURRENT)
         return self._client
 
@@ -244,11 +258,49 @@ class PyPIClient:
         self,
         requirements: list[tuple[str, str | None]],
     ) -> dict[str, PackageInfo]:
-        """Fetch multiple packages concurrently. Returns map of lowercase name -> info."""
-        tasks = [self.get_package_info(name, version) for name, version in requirements]
-        results = await asyncio.gather(*tasks, return_exceptions=True)
+        """Fetch multiple packages concurrently with progress bar.
+
+        Returns map of lowercase name -> info.
+        """
+        if not requirements:
+            return {}
 
         pkg_map: dict[str, PackageInfo] = {}
+        completed = 0
+        total = len(requirements)
+
+        async def fetch_with_progress(name: str, version: str | None) -> PackageInfo | None:
+            """Fetch a single package and update progress."""
+            nonlocal completed
+            result = await self.get_package_info(name, version)
+            completed += 1
+            if self._progress and self._task_id is not None:
+                self._progress.update(self._task_id, completed=completed)
+            return result
+
+        # Use rich progress bar if console is available
+        if self.console:
+            with Progress(
+                SpinnerColumn(),
+                TextColumn("[progress.description]{task.description}"),
+                BarColumn(),
+                TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
+                TextColumn("({task.completed}/{task.total})"),
+                console=self.console,
+                transient=True,
+            ) as progress:
+                self._progress = progress
+                self._task_id = progress.add_task("Fetching packages", total=total)
+
+                tasks = [fetch_with_progress(name, version) for name, version in requirements]
+                results = await asyncio.gather(*tasks, return_exceptions=True)
+
+                self._progress = None
+                self._task_id = None
+        else:
+            tasks = [self.get_package_info(name, version) for name, version in requirements]
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+
         for (name, _), result in zip(requirements, results):
             if isinstance(result, PackageInfo):
                 pkg_map[result.name.lower()] = result

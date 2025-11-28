@@ -3,12 +3,16 @@
 import re
 from collections import defaultdict
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from loguru import logger
 from packaging.requirements import Requirement
 
 from pipreq_distill.models import PackageInfo, ResolvedResult
 from pipreq_distill.pypi import PyPIClient
+
+if TYPE_CHECKING:
+    from rich.console import Console
 
 
 class DependencyResolver:
@@ -25,6 +29,7 @@ class DependencyResolver:
         use_cache: bool = True,
         max_concurrent: int = 20,
         verbose: bool = False,
+        console: "Console | None" = None,
     ) -> None:
         """Initialize resolver.
 
@@ -34,8 +39,11 @@ class DependencyResolver:
             use_cache: Whether to use disk cache for PyPI responses.
             max_concurrent: Maximum concurrent PyPI requests.
             verbose: Show detailed progress.
+            console: Rich console for progress output.
         """
-        self.pypi = PyPIClient(timeout=timeout, use_cache=use_cache, verbose=verbose)
+        self.pypi = PyPIClient(
+            timeout=timeout, use_cache=use_cache, verbose=verbose, console=console
+        )
         self.pypi.MAX_CONCURRENT = max_concurrent
         self.keep = {k.lower() for k in (keep or [])}
         self.verbose = verbose
@@ -124,32 +132,26 @@ class DependencyResolver:
     async def _build_dependency_map(
         self, requirements: list[Requirement]
     ) -> dict[str, PackageInfo]:
-        """Build map of package name to info for latest compatible versions."""
+        """Build map of package name to info for latest compatible versions.
+
+        Optimized single-pass: extracts pinned versions upfront to avoid
+        fetching latest first then re-fetching with specific version.
+        """
         if self.verbose:
-            logger.info(f"Fetching {len(requirements)} packages in parallel...")
+            logger.info(f"Fetching {len(requirements)} packages...")
 
-        # First pass: get latest versions for all packages
-        req_tuples = [(req.name, None) for req in requirements]
-        pkg_map = await self.pypi.get_packages_parallel(req_tuples)
-
-        # Second pass: for packages where latest doesn't satisfy specifier
-        retry_list: list[tuple[str, str]] = []
+        # Build request list: extract pinned versions upfront to avoid double-fetch
+        req_tuples: list[tuple[str, str | None]] = []
         for req in requirements:
-            name_lower = req.name.lower()
-            if name_lower in pkg_map:
-                info = pkg_map[name_lower]
-                if req.specifier and not req.specifier.contains(info.version):
-                    if "==" in str(req.specifier):
-                        version_match = re.search(r"==\s*([^\s,]+)", str(req.specifier))
-                        if version_match:
-                            retry_list.append((req.name, version_match.group(1)))
-                            del pkg_map[name_lower]
+            version: str | None = None
+            # Extract version from == specifier directly
+            if req.specifier and "==" in str(req.specifier):
+                version_match = re.search(r"==\s*([^\s,]+)", str(req.specifier))
+                if version_match:
+                    version = version_match.group(1)
+            req_tuples.append((req.name, version))
 
-        if retry_list:
-            if self.verbose:
-                logger.info(f"Fetching {len(retry_list)} version-specific packages...")
-            extra_pkgs = await self.pypi.get_packages_parallel(retry_list)
-            pkg_map.update(extra_pkgs)
+        pkg_map = await self.pypi.get_packages_parallel(req_tuples)
 
         if self.verbose:
             logger.info(f"Fetched {len(pkg_map)} packages successfully")

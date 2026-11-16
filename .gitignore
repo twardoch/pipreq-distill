@@ -86,3 +86,4 @@ var/
 venv.bak/
 venv/
 wheels/
+src/pipreq_distill/__version__.py

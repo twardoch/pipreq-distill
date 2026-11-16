@@ -1,10 +1,10 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
 name = "pipreq-distill"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Resolve pip dependency conflicts by intelligently removing problematic packages"
 readme = "README.md"
 license = "Apache-2.0"
@@ -104,3 +104,9 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
 ]
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/pipreq_distill/__version__.py"

@@ -59,6 +59,7 @@ pipreq-distill --input requirements.txt --json-output
 ```
 
 Output:
+
 ```json
 {
   "kept": ["flask==2.3.0", "requests==2.31.0"],
@@ -73,30 +74,30 @@ Output:
 ## How It Works
 
 1. **Fetches package metadata** from PyPI (with caching)
-2. **Extracts dependencies** from wheels or source distributions
-3. **Detects version conflicts** between packages
-4. **Scores packages** for removal based on:
+1. **Extracts dependencies** from wheels or source distributions
+1. **Detects version conflicts** between packages
+1. **Scores packages** for removal based on:
    - Conflict involvement (packages in more conflicts score higher)
    - Reverse dependencies (packages with fewer dependents score higher)
    - Package age (older packages score higher)
    - Dependency age (packages depending on old packages score higher)
-5. **Iteratively removes** the highest-scoring package until no conflicts remain
-6. **Outputs** the largest possible set of compatible packages
+1. **Iteratively removes** the highest-scoring package until no conflicts remain
+1. **Outputs** the largest possible set of compatible packages
 
 ## CLI Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--input` | Input file (requirements.txt or pyproject.toml) | stdin |
-| `--output` | Output file | stdout |
-| `--format` | Format: `auto`, `requirements`, `pyproject` | `auto` |
-| `--group` | Dependency group for pyproject.toml | `dependencies` |
-| `--keep` | Comma-separated packages to protect | None |
-| `--dry-run` | Show what would be removed | False |
-| `--json-output` | Output as JSON | False |
-| `--verbose` | Show detailed progress | False |
-| `--timeout` | PyPI request timeout (seconds) | 30 |
-| `--max-concurrent` | Max concurrent PyPI requests | 20 |
+| Option             | Description                                     | Default        |
+| ------------------ | ----------------------------------------------- | -------------- |
+| `--input`          | Input file (requirements.txt or pyproject.toml) | stdin          |
+| `--output`         | Output file                                     | stdout         |
+| `--format`         | Format: `auto`, `requirements`, `pyproject`     | `auto`         |
+| `--group`          | Dependency group for pyproject.toml             | `dependencies` |
+| `--keep`           | Comma-separated packages to protect             | None           |
+| `--dry-run`        | Show what would be removed                      | False          |
+| `--json-output`    | Output as JSON                                  | False          |
+| `--verbose`        | Show detailed progress                          | False          |
+| `--timeout`        | PyPI request timeout (seconds)                  | 30             |
+| `--max-concurrent` | Max concurrent PyPI requests                    | 20             |
 
 ## Example
 

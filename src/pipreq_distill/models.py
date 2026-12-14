@@ -29,9 +29,7 @@ class ResolvedResult:
     @property
     def kept_requirements(self) -> list[str]:
         """Return list of 'name==version' strings, sorted by name."""
-        return [
-            f"{p.name}=={p.version}" for p in sorted(self.kept, key=lambda x: x.name.lower())
-        ]
+        return [f"{p.name}=={p.version}" for p in sorted(self.kept, key=lambda x: x.name.lower())]
 
     @property
     def removed_count(self) -> int:

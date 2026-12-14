@@ -29,13 +29,13 @@
 - [ ] Update cache directory to pipreq_distill_cache
 - [ ] Replace print statements with loguru logging
 - [ ] Add complete type hints to all methods
-- [ ] Implement _get_client with lazy initialization
-- [ ] Implement _get_cache_path for disk caching
-- [ ] Implement _load_from_disk_cache with TTL check
-- [ ] Implement _save_to_disk_cache
-- [ ] Implement _fetch_url with retry decorator
-- [ ] Implement _extract_metadata_from_wheel
-- [ ] Implement _extract_metadata_from_sdist
+- [ ] Implement \_get_client with lazy initialization
+- [ ] Implement \_get_cache_path for disk caching
+- [ ] Implement \_load_from_disk_cache with TTL check
+- [ ] Implement \_save_to_disk_cache
+- [ ] Implement \_fetch_url with retry decorator
+- [ ] Implement \_extract_metadata_from_wheel
+- [ ] Implement \_extract_metadata_from_sdist
 - [ ] Implement get_package_info for single package fetch
 - [ ] Implement get_packages_parallel for concurrent fetching
 - [ ] Implement close method for cleanup
@@ -87,11 +87,11 @@
 - [ ] Update constructor to use new PyPIClient
 - [ ] Replace print statements with loguru logging
 - [ ] Add complete type hints to all methods
-- [ ] Implement _build_dependency_map using parallel fetching
-- [ ] Implement _build_dependency_graph for forward and reverse deps
-- [ ] Implement _find_conflicts to detect version conflicts
-- [ ] Implement _score_packages for removal prioritization
-- [ ] Implement _find_conflict_clusters for batch analysis
+- [ ] Implement \_build_dependency_map using parallel fetching
+- [ ] Implement \_build_dependency_graph for forward and reverse deps
+- [ ] Implement \_find_conflicts to detect version conflicts
+- [ ] Implement \_score_packages for removal prioritization
+- [ ] Implement \_find_conflict_clusters for batch analysis
 - [ ] Implement resolve method returning ResolvedResult
 - [ ] Ensure proper async/await throughout
 
@@ -113,8 +113,8 @@
 - [ ] Implement auto-detection of file format
 - [ ] Implement stdin reading when no input file
 - [ ] Implement stdout writing when no output file
-- [ ] Implement _print_dry_run with rich table output
-- [ ] Implement _print_json for JSON output
+- [ ] Implement \_print_dry_run with rich table output
+- [ ] Implement \_print_json for JSON output
 - [ ] Implement main entry point with fire.Fire
 - [ ] Add comprehensive docstrings for Fire help
 
@@ -191,11 +191,11 @@
 
 - [ ] Create tests/test_core.py
 - [ ] Test DependencyResolver initialization
-- [ ] Test _build_dependency_map with mocked PyPI
-- [ ] Test _build_dependency_graph structure
-- [ ] Test _find_conflicts detects version conflicts
-- [ ] Test _find_conflicts with no conflicts
-- [ ] Test _score_packages scoring logic
+- [ ] Test \_build_dependency_map with mocked PyPI
+- [ ] Test \_build_dependency_graph structure
+- [ ] Test \_find_conflicts detects version conflicts
+- [ ] Test \_find_conflicts with no conflicts
+- [ ] Test \_score_packages scoring logic
 - [ ] Test resolve removes conflicting packages
 - [ ] Test resolve respects keep list
 - [ ] Test resolve handles empty requirements

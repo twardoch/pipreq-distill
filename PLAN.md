@@ -4,7 +4,7 @@
 
 **pipreq-distill** is a CLI tool that resolves pip dependency conflicts by intelligently removing problematic packages, supporting both `requirements.txt` and `pyproject.toml` formats for input and output.
 
----
+______________________________________________________________________
 
 ## 1. Current State Analysis
 
@@ -13,12 +13,14 @@
 The `issues/pipunreq/pipunreq.py` provides a working foundation with:
 
 **Strengths:**
+
 - Async PyPI client with caching and retry logic
 - Graph-aware conflict resolution algorithm
 - Package scoring based on age, dependencies, and conflict involvement
 - Wheel/sdist metadata extraction fallbacks
 
 **Gaps to Address:**
+
 - Single-file script, not a proper package
 - Only supports `requirements.txt` format
 - Uses `print()` for logging instead of structured logging
@@ -26,7 +28,7 @@ The `issues/pipunreq/pipunreq.py` provides a working foundation with:
 - Missing type hints in some areas
 - No rich terminal output
 
----
+______________________________________________________________________
 
 ## 2. Architecture Design
 
@@ -534,20 +536,20 @@ if __name__ == "__main__":
     main()
 ```
 
----
+______________________________________________________________________
 
 ## 3. Key Improvements Over pipunreq
 
 ### 3.1 Input/Output Flexibility
 
-| Feature | pipunreq | pipreq-distill |
-|---------|----------|----------------|
-| requirements.txt input | Yes | Yes |
-| pyproject.toml input | No | Yes |
-| requirements.txt output | Yes | Yes |
-| pyproject.toml output | No | Yes |
-| Dependency groups | No | Yes |
-| stdin/stdout | Yes | Yes |
+| Feature                 | pipunreq | pipreq-distill |
+| ----------------------- | -------- | -------------- |
+| requirements.txt input  | Yes      | Yes            |
+| pyproject.toml input    | No       | Yes            |
+| requirements.txt output | Yes      | Yes            |
+| pyproject.toml output   | No       | Yes            |
+| Dependency groups       | No       | Yes            |
+| stdin/stdout            | Yes      | Yes            |
 
 ### 3.2 Better Logging
 
@@ -592,7 +594,7 @@ def score_package_for_removal(
 ) -> float:
 ```
 
----
+______________________________________________________________________
 
 ## 4. Dependencies
 
@@ -618,7 +620,7 @@ dev = [
 ]
 ```
 
----
+______________________________________________________________________
 
 ## 5. CLI Interface
 
@@ -645,7 +647,7 @@ pipreq-distill --input requirements.txt --json-output
 pipreq-distill --input requirements.txt --verbose
 ```
 
----
+______________________________________________________________________
 
 ## 6. Testing Strategy
 
@@ -719,44 +721,50 @@ async def test_resolve_removes_conflicting_package():
         assert len(result.removed) == 1
 ```
 
----
+______________________________________________________________________
 
 ## 7. Implementation Phases
 
 ### Phase 1: Project Setup
+
 - Initialize pyproject.toml with uv
 - Set up src layout
 - Configure ruff and mypy
 - Add basic CI
 
 ### Phase 2: Core Modules
+
 - Port models.py from pipunreq
 - Port pypi.py with improvements
 - Port core.py resolver logic
 
 ### Phase 3: Parsers & Writers
+
 - Implement RequirementsParser
 - Implement PyprojectParser
 - Implement RequirementsWriter
 - Implement PyprojectWriter
 
 ### Phase 4: CLI
+
 - Implement Fire-based CLI
 - Add rich output formatting
 - Add loguru logging
 
 ### Phase 5: Testing
+
 - Port and fix existing tests
 - Add parser/writer tests
 - Add integration tests
 - Achieve >80% coverage
 
 ### Phase 6: Documentation
+
 - Write comprehensive README
 - Add CLI help text
 - Add usage examples
 
----
+______________________________________________________________________
 
 ## 8. Error Handling
 
@@ -781,14 +789,14 @@ class ResolutionError(PipreqDistillError):
     pass
 ```
 
----
+______________________________________________________________________
 
 ## 9. Success Criteria
 
 1. All existing pipunreq tests pass
-2. New parser/writer tests pass
-3. CLI works with both file formats
-4. >80% code coverage
-5. All type checks pass (mypy)
-6. All linting passes (ruff)
-7. README with clear examples
+1. New parser/writer tests pass
+1. CLI works with both file formats
+1. > 80% code coverage
+1. All type checks pass (mypy)
+1. All linting passes (ruff)
+1. README with clear examples

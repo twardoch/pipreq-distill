@@ -1,6 +1,5 @@
 """Tests for parsers."""
 
-
 from pipreq_distill.parsers import PyprojectParser, RequirementsParser
 
 
@@ -63,10 +62,10 @@ class TestRequirementsParser:
 class TestPyprojectParser:
     def test_parse_pep621_dependencies(self) -> None:
         parser = PyprojectParser()
-        content = '''
+        content = """
 [project]
 dependencies = ["requests>=2.0", "flask"]
-'''
+"""
         reqs = parser.parse(content)
         assert len(reqs) == 2
         assert reqs[0].name == "requests"
@@ -74,10 +73,10 @@ dependencies = ["requests>=2.0", "flask"]
 
     def test_parse_optional_dependencies(self) -> None:
         parser = PyprojectParser("optional.dev")
-        content = '''
+        content = """
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
-'''
+"""
         reqs = parser.parse(content)
         assert len(reqs) == 2
         assert reqs[0].name == "pytest"
@@ -85,28 +84,28 @@ dev = ["pytest", "ruff"]
 
     def test_parse_uv_dev_dependencies(self) -> None:
         parser = PyprojectParser("dev")
-        content = '''
+        content = """
 [tool.uv]
 dev-dependencies = ["pytest>=8.0", "ruff"]
-'''
+"""
         reqs = parser.parse(content)
         assert len(reqs) == 2
 
     def test_parse_empty_dependencies(self) -> None:
         parser = PyprojectParser()
-        content = '''
+        content = """
 [project]
 name = "test"
-'''
+"""
         reqs = parser.parse(content)
         assert len(reqs) == 0
 
     def test_parse_missing_project(self) -> None:
         parser = PyprojectParser()
-        content = '''
+        content = """
 [tool.black]
 line-length = 88
-'''
+"""
         reqs = parser.parse(content)
         assert len(reqs) == 0
 

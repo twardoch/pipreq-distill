@@ -179,8 +179,7 @@ def _print_json(result: ResolvedResult) -> None:
     data = {
         "kept": result.kept_requirements,
         "removed": [
-            {"name": p.name, "version": p.version, "score": round(s, 1)}
-            for p, s in result.removed
+            {"name": p.name, "version": p.version, "score": round(s, 1)} for p, s in result.removed
         ],
         "kept_count": result.kept_count,
         "removed_count": result.removed_count,

@@ -84,9 +84,7 @@ class TestPyPIClientAsync:
 
     @pytest.mark.asyncio
     async def test_get_package_info_not_found(self) -> None:
-        with patch.object(
-            PyPIClient, "_fetch_url", side_effect=Exception("Not found")
-        ):
+        with patch.object(PyPIClient, "_fetch_url", side_effect=Exception("Not found")):
             client = PyPIClient(use_cache=False)
             info = await client.get_package_info("nonexistent-pkg", "1.0.0")
             assert info is None
@@ -104,10 +102,12 @@ class TestPyPIClientAsync:
 
         with patch.object(PyPIClient, "get_package_info", mock_get_info):
             client = PyPIClient(use_cache=False)
-            results = await client.get_packages_parallel([
-                ("requests", None),
-                ("flask", None),
-            ])
+            results = await client.get_packages_parallel(
+                [
+                    ("requests", None),
+                    ("flask", None),
+                ]
+            )
 
             assert len(results) == 2
             assert "requests" in results

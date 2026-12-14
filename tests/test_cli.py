@@ -33,9 +33,7 @@ class TestPrintDryRun:
 
 
 class TestPrintJson:
-    def test_outputs_valid_json(
-        self, sample_result: ResolvedResult, capsys
-    ) -> None:
+    def test_outputs_valid_json(self, sample_result: ResolvedResult, capsys) -> None:
         _print_json(sample_result)
         captured = capsys.readouterr()
         data = json.loads(captured.out)
@@ -136,11 +134,11 @@ class TestDistill:
 
     def test_distill_pyproject_format(self, tmp_path) -> None:
         pyproject_file = tmp_path / "pyproject.toml"
-        pyproject_file.write_text('''
+        pyproject_file.write_text("""
 [project]
 name = "test"
 dependencies = ["requests>=2.0"]
-''')
+""")
         output_file = tmp_path / "output.toml"
 
         now = datetime.now(UTC)
@@ -175,9 +173,7 @@ dependencies = ["requests>=2.0"]
         async def mock_resolve(*args):
             return mock_result
 
-        with patch(
-            "pipreq_distill.cli.DependencyResolver"
-        ) as mock_resolver_class:
+        with patch("pipreq_distill.cli.DependencyResolver") as mock_resolver_class:
             mock_resolver = mock_resolver_class.return_value
             mock_resolver.resolve = mock_resolve
 

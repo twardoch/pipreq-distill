@@ -186,9 +186,7 @@ class DependencyResolver:
 
         return depends_on, depended_by
 
-    def _find_conflicts(
-        self, pkg_map: dict[str, PackageInfo]
-    ) -> list[tuple[str, str, str]]:
+    def _find_conflicts(self, pkg_map: dict[str, PackageInfo]) -> list[tuple[str, str, str]]:
         """Find version conflicts.
 
         Returns:

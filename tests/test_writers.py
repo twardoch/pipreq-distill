@@ -74,7 +74,7 @@ class TestPyprojectWriter:
         self, sample_result: ResolvedResult, tmp_path
     ) -> None:
         path = tmp_path / "pyproject.toml"
-        path.write_text('''
+        path.write_text("""
 [project]
 name = "test"
 version = "0.1.0"
@@ -82,12 +82,12 @@ dependencies = ["old-dep"]
 
 [tool.ruff]
 line-length = 100
-''')
+""")
         writer = PyprojectWriter()
         writer.update_file(sample_result, path)
 
         content = path.read_text()
-        assert "name = \"test\"" in content
+        assert 'name = "test"' in content
         assert "[tool.ruff]" in content
         assert "line-length = 100" in content
         assert "flask==2.3.0" in content
@@ -97,10 +97,10 @@ line-length = 100
         self, sample_result: ResolvedResult, tmp_path
     ) -> None:
         path = tmp_path / "pyproject.toml"
-        path.write_text('''
+        path.write_text("""
 [tool.ruff]
 line-length = 100
-''')
+""")
         writer = PyprojectWriter()
         writer.update_file(sample_result, path)
 

@@ -53,9 +53,7 @@ class TestDependencyResolver:
     def test_find_conflicts_skips_conditional(self, now: datetime) -> None:
         resolver = DependencyResolver()
         pkg_map = {
-            "pkg-a": PackageInfo(
-                "pkg-a", "1.0.0", now, ['pkg-b<1.0 ; python_version < "3.8"']
-            ),
+            "pkg-a": PackageInfo("pkg-a", "1.0.0", now, ['pkg-b<1.0 ; python_version < "3.8"']),
             "pkg-b": PackageInfo("pkg-b", "2.0.0", now, []),
         }
         # Conditional part is stripped, conflict still detected
@@ -83,9 +81,7 @@ class TestDependencyResolver:
         # Should be positive (days since 2020-01-01)
         assert score > 1000
 
-    def test_score_package_for_removal(
-        self, old_date: datetime, now: datetime
-    ) -> None:
+    def test_score_package_for_removal(self, old_date: datetime, now: datetime) -> None:
         resolver = DependencyResolver()
         old_pkg = PackageInfo("old-pkg", "1.0.0", old_date, [])
         new_pkg = PackageInfo("new-pkg", "1.0.0", now, [])
@@ -134,9 +130,7 @@ class TestDependencyResolver:
 class TestDependencyResolverAsync:
     @pytest.mark.asyncio
     async def test_resolve_no_conflicts(self, now: datetime) -> None:
-        with patch(
-            "pipreq_distill.core.PyPIClient.get_packages_parallel"
-        ) as mock_fetch:
+        with patch("pipreq_distill.core.PyPIClient.get_packages_parallel") as mock_fetch:
             mock_fetch.return_value = {
                 "requests": PackageInfo("requests", "2.31.0", now, []),
                 "flask": PackageInfo("Flask", "3.0.0", now, []),
@@ -150,9 +144,7 @@ class TestDependencyResolverAsync:
                 assert result.removed_count == 0
 
     @pytest.mark.asyncio
-    async def test_resolve_removes_conflicting(
-        self, old_date: datetime, now: datetime
-    ) -> None:
+    async def test_resolve_removes_conflicting(self, old_date: datetime, now: datetime) -> None:
         async def mock_get_parallel(self, reqs):
             return {
                 "jmespath": PackageInfo("jmespath", "1.0.1", now, []),
@@ -164,9 +156,10 @@ class TestDependencyResolverAsync:
                 ),
             }
 
-        with patch.object(
-            DependencyResolver, "_build_dependency_map", mock_get_parallel
-        ), patch("pipreq_distill.core.PyPIClient.close", new_callable=AsyncMock):
+        with (
+            patch.object(DependencyResolver, "_build_dependency_map", mock_get_parallel),
+            patch("pipreq_distill.core.PyPIClient.close", new_callable=AsyncMock),
+        ):
             resolver = DependencyResolver()
             reqs = [
                 Requirement("aliyun-python-sdk-core>=2.16.0"),
@@ -186,12 +179,8 @@ class TestDependencyResolverAsync:
             }
 
     @pytest.mark.asyncio
-    async def test_resolve_respects_keep(
-        self, old_date: datetime, now: datetime
-    ) -> None:
-        with patch(
-            "pipreq_distill.core.PyPIClient.get_packages_parallel"
-        ) as mock_fetch:
+    async def test_resolve_respects_keep(self, old_date: datetime, now: datetime) -> None:
+        with patch("pipreq_distill.core.PyPIClient.get_packages_parallel") as mock_fetch:
             mock_fetch.return_value = {
                 "jmespath": PackageInfo("jmespath", "1.0.1", now, []),
                 "aliyun-python-sdk-core": PackageInfo(
